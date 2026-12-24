@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quét văn bản">
+<meta name="theme-color" content="#93261f">
+<title>Quét văn bản</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="quet.css">
+<script defer src="js/pdf.js"></script>
+<script defer src="js/kho.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<header class="dau">
+  <h1>Quét văn bản</h1>
+  <button id="nutXoaHet" class="nhe" hidden>Xóa sạch</button>
+</header>
+<p id="thongBaoLuu" class="luu" role="status" hidden></p>
+<p id="haiTab" class="luu canh" hidden>Trang này đang mở ở một thẻ khác. Hãy đóng bớt để không ghi đè tài liệu của nhau.</p>
+
+<main>
+  <section id="trong" class="trong">
+    <p class="to">Chụp giấy tờ thành PDF A4</p>
+    <p>Mọi xử lý nằm trên máy này. Không có gì được gửi đi khi anh/chị chưa bấm chia sẻ.</p>
+  </section>
+  <ol id="luoi" class="luoi" aria-label="Các trang"></ol>
+  <div id="them" class="hang" hidden><button id="nutOcr">Lấy chữ, xuất Word <em>Thử nghiệm</em></button></div>
+</main>
+
+<div id="chonBar" class="chonbar" hidden>
+  <span id="chonSo"></span>
+  <button id="nutGhep">Ghép 2 mặt lên 1 trang</button>
+  <button id="nutBoChon">Bỏ chọn</button>
+</div>
+<nav class="chan">
+  <button id="nutAnh"><b>Thêm ảnh</b><small>có sẵn</small></button>
+  <button id="nutChup" class="chinh"><b>Chụp</b><small>từng tờ, liên tiếp</small></button>
+  <button id="nutXuat" disabled><b>Xuất PDF</b><small id="soTrang">0 trang</small></button>
+</nav>
+<input id="tepAnh" type="file" accept="image/*" multiple hidden>
+<input id="tepChup" type="file" accept="image/*" capture="environment" hidden>
+
+<section id="cam" class="phu toi" hidden aria-label="Chụp">
+  <div class="khung"><video id="video" playsinline muted autoplay></video><svg id="vien" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon points=""></polygon></svg><p id="camNhac" role="status"></p><i id="chop"></i></div>
+  <div class="camnut">
+    <button id="camDong">Xong <span id="camSo"></span></button>
+    <button id="camBam" aria-label="Chụp tờ này"></button>
+    <button id="camTuDong" aria-pressed="true">Tự bấm: Bật</button>
+    <button id="camDen" hidden aria-pressed="false">Đèn</button>
+  </div>
+</section>
+
+<section id="sua" class="phu" hidden aria-label="Sửa trang">
+  <div class="thanh"><button id="suaXong">‹ Xong</button><span id="suaTen"></span><button id="suaXoa" class="do">Xóa</button></div>
+  <p id="suaCanh" class="luu canh" hidden></p>
+  <div class="tab" role="tablist"><button id="tabKq" role="tab" aria-selected="true">Kết quả</button><button id="tabCat" role="tab" aria-selected="false">Kéo 4 góc</button></div>
+  <div id="suaKhung" class="suakhung">
+    <img id="suaAnh" alt="Trang sau khi xử lý">
+    <div id="cat" hidden><img id="catAnh" alt="Ảnh gốc"><svg id="catSvg" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon></polygon></svg><button class="goc" data-g="0" aria-label="Góc trên trái"></button><button class="goc" data-g="1" aria-label="Góc trên phải"></button><button class="goc" data-g="2" aria-label="Góc dưới phải"></button><button class="goc" data-g="3" aria-label="Góc dưới trái"></button><canvas id="kinh" width="132" height="132" hidden></canvas></div>
+  </div>
+  <div id="phanBar" class="hang" hidden><button data-phan="0">Mặt 1</button><button data-phan="1">Mặt 2</button><button id="nutTo">Phóng to</button><button id="nutTach">Tách lại 2 trang</button></div>
+  <div id="catBar" class="hang" hidden><button id="catTuDong">Dò lại mép</button><button id="catHet">Lấy cả ảnh</button><button id="catApDung" class="chinh">Áp dụng</button></div>
+  <div id="locBar" class="hang loc" role="group" aria-label="Bộ lọc"><button data-loc="goc">Gốc</button><button data-loc="mau">Giữ màu mực</button><button data-loc="xam">Xám</button><button data-loc="den">Trắng đen</button></div>
+  <div class="hang"><button id="nutXoay">Xoay ↻</button><button id="nutChupLai">Chụp lại</button><button id="nutTatCa">Dùng bộ lọc này cho mọi trang</button></div>
+</section>
+
+<section id="xuat" class="phu" hidden aria-label="Xuất PDF">
+  <div class="thanh"><button id="xuatDong">‹ Quay lại</button><span>Xuất PDF</span><i></i></div>
+  <div class="cuon">
+    <fieldset><legend>Tên file</legend>
+      <div class="haicot"><label>Ngày<input id="tNgay" type="date"></label><label>Loại<input id="tLoai" list="dsLoai" placeholder="KH, TB, CV…" autocomplete="off"></label></div>
+      <datalist id="dsLoai"><option value="CV">Công văn<option value="KH">Kế hoạch<option value="TB">Thông báo<option value="QD">Quyết định<option value="TTr">Tờ trình<option value="BC">Báo cáo<option value="GM">Giấy mời<option value="HD">Hợp đồng<option value="BB">Biên bản<option value="HDon">Hóa đơn</datalist>
+      <label>Số hiệu<input id="tSo" placeholder="05/KH" autocomplete="off"></label>
+      <label>Trích yếu<input id="tTrich" autocomplete="off"></label>
+      <label class="ngang"><input id="tDau" type="checkbox"> Giữ dấu tiếng Việt trong tên file</label>
+      <p class="ten" id="tenTep"></p>
+    </fieldset>
+    <fieldset><legend>Độ nét</legend>
+      <div class="muc" role="radiogroup"><button role="radio" data-muc="nhe"><b>Nhẹ</b><small></small></button><button role="radio" data-muc="chuan"><b>Chuẩn</b><small></small></button><button role="radio" data-muc="net"><b>Nét</b><small></small></button></div>
+      <label>Giới hạn dung lượng<select id="tGioiHan"><option value="0">Không giới hạn</option><option value="2">Dưới 2 MB</option><option value="5">Dưới 5 MB</option><option value="10">Dưới 10 MB</option><option value="20">Dưới 20 MB</option></select></label>
+    </fieldset>
+    <button id="nutTao" class="chinh rong">Tạo PDF</button>
+    <div id="tienDo" hidden><progress id="thanhTd" max="1" value="0"></progress><p id="chuTd" role="status"></p><button id="nutHuy">Hủy</button></div>
+    <div id="ketQua" hidden>
+      <p id="kqChu" role="status"></p>
+      <button id="nutChiaSe" class="chinh rong">Lưu · Gửi Zalo · In</button>
+      <p class="chu">Bảng chia sẻ hiện ra: chọn “Lưu vào Tệp”, “Zalo” hoặc “In”.</p>
+      <button id="nutGui" class="rong">Gửi sang máy tính (cùng Wi-Fi)</button>
+      <div class="hang"><button id="nutTai">Tải về máy</button><button id="nutMoi">Xong, bắt đầu tài liệu mới</button></div>
+    </div>
+  </div>
+</section>
+<section id="ocr" class="phu" hidden aria-label="Lấy chữ, xuất Word">
+  <div class="thanh"><button id="ocrDong">‹ Quay lại</button><span id="ocrTen"></span><em>Thử nghiệm</em></div>
+  <div class="ocrhai">
+    <div id="ocrKhung" class="ocrkhung"><div class="ocrgiay"><img id="ocrAnh" alt="Ảnh trang"><i id="ocrDau" hidden></i></div></div>
+    <div class="ocrphai"><p id="ocrNhac" class="chu" role="status" hidden></p>
+      <div id="ocrCan" class="hang" role="group" aria-label="Căn đoạn" hidden><button data-dcan="trai">Trái</button><button data-dcan="giua">Giữa</button><button data-dcan="phai">Phải</button><button data-dcan="deu">Đều</button></div>
+      <div id="ocrChu" class="ocrchu" role="textbox" aria-multiline="true" aria-label="Chữ nhận dạng được" spellcheck="false"></div></div>
+  </div>
+  <div id="ocrTien" class="cuonho" hidden><progress id="ocrThanh" max="1" value="0"></progress><p id="ocrTd" role="status"></p><button id="ocrHuy">Hủy</button></div>
+  <div id="ocrNut" class="hang"><button id="ocrTruoc" aria-label="Trang trước">‹</button><button id="ocrMot">Lấy chữ trang này</button><button id="ocrHet">Mọi trang</button><button id="ocrSau" aria-label="Trang sau">›</button><button id="ocrWord" class="chinh">Xuất Word</button></div>
+</section>
+<section id="chuyen" class="phu" hidden aria-label="Gửi sang máy tính">
+  <div class="thanh"><button id="gDong">‹ Đóng</button><span>Gửi sang máy tính</span><i></i></div>
+  <div class="cuon">
+    <div id="gQuet"><p>Trên máy tính, mở trang <b id="gLink"></b>, bấm Bắt đầu rồi quét mã QR hiện ra.</p><video id="gVideo" class="webcam" playsinline muted></video><p id="gLoi" class="do" role="status"></p></div>
+    <div id="gTraLoi" hidden><p><b>Giơ mã này trước webcam máy tính</b>, cách khoảng một gang tay. Tăng sáng màn hình nếu máy tính khó đọc.</p><canvas id="gQR" class="qr"></canvas></div>
+    <div id="gGui" hidden><p id="gMa" class="maso"></p><p id="gTen" class="ten"></p><progress id="gThanh" max="1" value="0"></progress><p id="gTd" role="status"></p><div class="hang"><button id="gSai">Khác nhau, dừng</button><button id="gDung" class="chinh">Giống hệt, gửi</button></div></div>
+    <div id="gHet" hidden><p id="gHetChu" role="alert"></p><p id="gGoiY" class="chu">Không có gì được tải lên mạng. Cách khác: “Lưu · Gửi Zalo · In”, hoặc cho máy tính vào Wi-Fi phát từ điện thoại rồi thử lại.</p><button id="gThuLai" class="chinh rong">Thử lại</button></div>
+  </div>
+</section>
+<dialog id="hoi"><p id="hoiChu"></p><div class="hang"><button id="hoiKhong">Không</button><button id="hoiCo" class="chinh">Có</button></div></dialog>
+<div id="toast" role="alert" hidden></div>
+</body>
+</html>

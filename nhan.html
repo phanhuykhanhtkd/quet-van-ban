@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Nhận file từ điện thoại</title>
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="quet.css">
+<script defer src="thu-vien/qr/qrcode.js"></script>
+<script defer src="thu-vien/qr/jsQR.js"></script>
+<script defer src="js/chuyen.js"></script>
+<script defer src="js/bat-tay.js"></script>
+<script defer src="js/nhan.js"></script>
+</head>
+<body class="nhan">
+<header class="dau"><h1>Nhận file từ điện thoại</h1></header>
+<main class="cuon">
+  <section id="bBatDau"><p>File đi thẳng từ điện thoại sang máy này qua Wi-Fi, không qua máy chủ nào. Hai máy phải cùng Wi-Fi, máy này cần webcam.</p><button id="tBatDau" class="chinh rong">Bắt đầu, bật webcam</button></section>
+  <section id="bQR" hidden><div class="nhanhai"><div><h2>1. Quét mã này bằng điện thoại</h2><p class="chu">Mở Quét văn bản › Xuất PDF › Gửi sang máy tính.</p><canvas id="qr" class="qr"></canvas><p id="con" role="status"></p><button id="taoMoi">Tạo mã mới</button></div>
+    <div><h2>2. Giơ màn hình điện thoại trước webcam</h2><p class="chu">Điện thoại sẽ hiện một mã trả lời. Đưa cách webcam khoảng một gang tay.</p><video id="webcam" class="webcam" playsinline muted></video><p id="camLoi" class="do" role="status"></p></div></div></section>
+  <section id="bMa" hidden><h2>So mã số trên hai máy</h2><p id="maSo" class="maso"></p><p id="maNhac" role="status"></p><div class="hang"><button id="maSai">Khác nhau, dừng</button><button id="maDung" class="chinh">Giống hệt, nhận file</button></div></section>
+  <section id="bNhan" hidden><h2>Đang nhận</h2><p id="nhanTen" class="ten"></p><progress id="nhanThanh" max="1" value="0"></progress></section>
+  <section id="bXong" hidden><h2>Đã nhận đủ và đúng file</h2><p>File nằm trong thư mục Tải xuống. Chưa thấy thì bấm:</p><p><a id="luuLai"></a></p><button id="nhanNua" class="chinh">Nhận file khác</button></section>
+  <section id="bLoi" hidden><h2>Chưa nhận được</h2><p id="loiChu" role="alert"></p><p class="chu">Cách khác: gửi qua Zalo, email, hoặc cáp USB. Trang này không tự tải file lên đâu cả.</p><button id="thuLai" class="chinh">Làm lại</button></section>
+</main>
+</body>
+</html>
